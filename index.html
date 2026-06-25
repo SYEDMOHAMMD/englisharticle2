@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: linear-gradient(180deg, #fdf6ff 0%, #fff0f8 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-family: Georgia, serif;
+    overflow: hidden;
+  }
+  .message {
+    font-size: 2rem;
+    color: #b05c82;
+    text-align: center;
+    margin-bottom: 10px;
+    letter-spacing: 2px;
+    opacity: 0;
+    animation: fadeIn 1.5s ease 2.5s forwards;
+  }
+  .subtitle {
+    font-size: 1rem;
+    color: #c98bb0;
+    margin-bottom: 30px;
+    opacity: 0;
+    animation: fadeIn 1.5s ease 3s forwards;
+  }
+  .apology {
+    font-size: 1.1rem;
+    color: #9d4b6e;
+    text-align: center;
+    margin-top: 28px;
+    font-style: italic;
+    opacity: 0;
+    animation: fadeIn 2s ease 5s forwards;
+    letter-spacing: 1px;
+  }
+  @keyframes fadeIn { to { opacity: 1; } }
+  .scene { position: relative; width: 380px; height: 420px; }
+  .stem {
+    position: absolute;
+    bottom: 60px;
+    width: 5px;
+    background: #5a9c4a;
+    border-radius: 4px;
+    transform-origin: bottom center;
+    animation: sway 3s ease-in-out infinite;
+  }
+  .stem:nth-child(odd) { animation-direction: alternate; }
+  .stem:nth-child(even) { animation-direction: alternate-reverse; }
+  @keyframes sway {
+    0%   { transform: rotate(-2deg); }
+    100% { transform: rotate(2deg); }
+  }
+  .leaf {
+    position: absolute;
+    width: 22px;
+    height: 12px;
+    background: #6ab954;
+    border-radius: 50% 50% 50% 0;
+    transform-origin: bottom left;
+  }
+  .flower {
+    position: absolute;
+    transform-origin: bottom center;
+    animation: bloom 1s cubic-bezier(.34,1.56,.64,1) both, sway 3s ease-in-out infinite;
+  }
+  @keyframes bloom {
+    from { transform: scale(0) rotate(-15deg); opacity: 0; }
+    to   { transform: scale(1) rotate(0deg);  opacity: 1; }
+  }
+  .petals { position: relative; width: 70px; height: 70px; }
+  .petal {
+    position: absolute;
+    width: 26px;
+    height: 38px;
+    border-radius: 50%;
+    top: 50%; left: 50%;
+    transform-origin: bottom center;
+    opacity: 0.92;
+  }
+  .center {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.15);
+  }
+  .wrapper {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 100px;
+  }
+  .wrapper-shape {
+    width: 0; height: 0;
+    border-left: 60px solid transparent;
+    border-right: 60px solid transparent;
+    border-top: 90px solid #f7c8dc;
+    position: absolute;
+    top: 10px; left: 0;
+    filter: drop-shadow(0 2px 4px rgba(180,80,120,0.15));
+  }
+  .wrapper-stripe {
+    position: absolute;
+    width: 0; height: 0;
+    border-left: 60px solid transparent;
+    border-right: 60px solid transparent;
+    border-top: 90px solid rgba(255,255,255,0.18);
+    top: 10px; left: 0;
+    clip-path: polygon(30% 0%, 50% 0%, 50% 100%, 25% 100%);
+  }
+  .ribbon {
+    position: absolute;
+    bottom: 8px; left: 50%;
+    transform: translateX(-50%);
+    width: 40px; height: 14px;
+    background: #f9a8cc;
+    border-radius: 3px;
+  }
+  .ribbon::before, .ribbon::after {
+    content: '';
+    position: absolute;
+    top: 2px; left: -16px;
+    width: 20px; height: 10px;
+    background: #f9a8cc;
+    border-radius: 50%;
+    transform: rotate(-30deg);
+  }
+  .ribbon::after { left: auto; right: -16px; transform: rotate(30deg); }
+  .heart {
+    position: absolute;
+    font-size: 1.1rem;
+    opacity: 0;
+    animation: floatHeart 4s ease-in infinite;
+    pointer-events: none;
+  }
+  @keyframes floatHeart {
+    0%   { opacity: 0; transform: translateY(0) scale(0.5); }
+    20%  { opacity: 0.8; }
+    100% { opacity: 0; transform: translateY(-90px) scale(1.2); }
+  }
+</style>
+</head>
+<body>
+
+<div class="message">✿ For You 🌸</div>
+<div class="subtitle">A little something to brighten your day</div>
+<div class="scene" id="scene"></div>
+<div class="apology">🌷 Sorry for being rude — you deserved better. 🌷</div>
+
+<script>
+const flowers = [
+  { x: 190, stemH: 230, delay: 0,   petals: ['#f9a8d4','#f472b6'], center: '#fde68a', size: 1.15 },
+  { x: 150, stemH: 210, delay: 0.2, petals: ['#fca5a5','#f87171'], center: '#fef9c3', size: 1.0  },
+  { x: 230, stemH: 200, delay: 0.4, petals: ['#c4b5fd','#a78bfa'], center: '#fde68a', size: 1.0  },
+  { x: 115, stemH: 175, delay: 0.6, petals: ['#fdba74','#fb923c'], center: '#fef3c7', size: 0.9  },
+  { x: 265, stemH: 165, delay: 0.8, petals: ['#6ee7b7','#34d399'], center: '#fef9c3', size: 0.9  },
+  { x: 85,  stemH: 145, delay: 1.0, petals: ['#f9a8d4','#ec4899'], center: '#fff',    size: 0.8  },
+  { x: 295, stemH: 140, delay: 1.2, petals: ['#bfdbfe','#60a5fa'], center: '#fef9c3', size: 0.8  },
+  { x: 60,  stemH: 115, delay: 1.4, petals: ['#fde68a','#facc15'], center: '#fca5a5', size: 0.7  },
+  { x: 320, stemH: 110, delay: 1.6, petals: ['#d8b4fe','#c084fc'], center: '#fef9c3', size: 0.7  },
+];
+
+const scene = document.getElementById('scene');
+
+flowers.forEach((f, i) => {
+  const stem = document.createElement('div');
+  stem.className = 'stem';
+  stem.style.cssText = `left:${f.x-2}px; height:${f.stemH}px; animation-delay:${f.delay+2.5}s;`;
+  scene.appendChild(stem);
+
+  const leaf = document.createElement('div');
+  leaf.className = 'leaf';
+  const side = i % 2 === 0 ? 1 : -1;
+  leaf.style.cssText = `left:${f.x-2+side*5}px; bottom:${60+f.stemH*0.35}px; transform:rotate(${side*35}deg) scaleX(${side});`;
+  scene.appendChild(leaf);
+
+  const flower = document.createElement('div');
+  flower.className = 'flower';
+  flower.style.cssText = `left:${f.x-35}px; bottom:${60+f.stemH-35}px; animation-delay:${f.delay}s, ${f.delay+2.5}s;`;
+
+  const petals = document.createElement('div');
+  petals.className = 'petals';
+  petals.style.transform = `scale(${f.size})`;
+
+  for (let p = 0; p < 6; p++) {
+    const petal = document.createElement('div');
+    petal.className = 'petal';
+    petal.style.cssText = `background:${p%2===0?f.petals[0]:f.petals[1]}; transform:translate(-50%,-90%) rotate(${p*60}deg);`;
+    petals.appendChild(petal);
+  }
+
+  const center = document.createElement('div');
+  center.className = 'center';
+  center.style.background = f.center;
+  petals.appendChild(center);
+
+  flower.appendChild(petals);
+  scene.appendChild(flower);
+});
+
+const wrap = document.createElement('div');
+wrap.className = 'wrapper';
+wrap.innerHTML = `<div class="wrapper-shape"></div><div class="wrapper-stripe"></div><div class="ribbon"></div>`;
+scene.appendChild(wrap);
+
+const heartEmojis = ['💕','💗','🌸','✨','💖'];
+function spawnHeart() {
+  const h = document.createElement('div');
+  h.className = 'heart';
+  h.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+  h.style.left = (80 + Math.random() * 220) + 'px';
+  h.style.bottom = (130 + Math.random() * 120) + 'px';
+  h.style.animationDelay = Math.random() * 2 + 's';
+  h.style.fontSize = (0.8 + Math.random() * 0.6) + 'rem';
+  scene.appendChild(h);
+  setTimeout(() => h.remove(), 4500);
+}
+
+setTimeout(() => {
+  spawnHeart();
+  setInterval(spawnHeart, 900);
+}, 2000);
+</script>
+</body>
+</html>
